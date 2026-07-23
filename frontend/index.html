@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task Tracker</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1 class="title">Task Tracker</h1>
+        <button id="openCreateModal" class="button" type="button">Create task</button>
+      </header>
+
+      <section class="filters" aria-label="Task filters">
+        <label class="filterField">
+          <span class="label">Tag</span>
+          <input id="tagFilterInput" class="input" type="text" placeholder="e.g. urgent" />
+        </label>
+        <label class="filterField">
+          <span class="label">Assignee</span>
+          <input
+            id="assigneeFilterInput"
+            class="input"
+            type="text"
+            list="assigneeOptions"
+            placeholder="e.g. Dana"
+          />
+          <datalist id="assigneeOptions"></datalist>
+        </label>
+        <label class="filterCheck">
+          <input id="overdueFilterInput" type="checkbox" />
+          <span>Overdue only</span>
+        </label>
+        <label class="filterCheck">
+          <input id="sortAssigneeInput" type="checkbox" />
+          <span>Sort by assignee</span>
+        </label>
+        <button id="applyFilters" class="smallButton" type="button">Apply filters</button>
+        <button id="clearFilters" class="smallButton" type="button">Clear</button>
+      </section>
+
+      <section class="board" aria-label="Kanban board">
+        <div class="column" data-status="ToDo">
+          <div class="columnHeader">
+            <h2>To Do</h2>
+            <span class="pill pillToDo" id="countToDo">0</span>
+          </div>
+          <div id="listToDo" class="list dropzone" data-status="ToDo"></div>
+        </div>
+
+        <div class="column" data-status="InProgress">
+          <div class="columnHeader">
+            <h2>In Progress</h2>
+            <span class="pill pillInProgress" id="countInProgress">0</span>
+          </div>
+          <div id="listInProgress" class="list dropzone" data-status="InProgress"></div>
+        </div>
+
+        <div class="column" data-status="Done">
+          <div class="columnHeader">
+            <h2>Done</h2>
+            <span class="pill pillDone" id="countDone">0</span>
+          </div>
+          <div id="listDone" class="list dropzone" data-status="Done"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="modalBackdrop" class="modalBackdrop hidden" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modalHeader">
+          <h2 id="modalTitle" class="modalTitle">Create task</h2>
+          <button id="closeModal" class="iconButton" type="button" aria-label="Close">✕</button>
+        </div>
+
+        <form id="taskForm" class="form formModal">
+          <input id="taskId" type="hidden" />
+
+          <label class="field">
+            <span class="label">Title *</span>
+            <input id="titleInput" class="input" type="text" required maxlength="200" />
+          </label>
+
+          <label class="field">
+            <span class="label">Description *</span>
+            <textarea id="descriptionInput" class="textarea" rows="3" maxlength="1000" required></textarea>
+          </label>
+
+          <label class="field">
+            <span class="label">Priority *</span>
+            <select id="priorityInput" class="input" required>
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="label">Assignee *</span>
+            <input id="assigneeInput" class="input" type="text" maxlength="120" required placeholder="e.g. Dana" />
+          </label>
+
+          <label class="field">
+            <span class="label">Due date *</span>
+            <input id="dueDateInput" class="input" type="date" required />
+          </label>
+
+          <label class="field">
+            <span class="label">Tags *</span>
+            <input id="tagsInput" class="input" type="text" maxlength="200" required placeholder="comma-separated, e.g. urgent, backend" />
+          </label>
+
+          <div class="actions actionsModal">
+            <span id="formError" class="error" aria-live="polite"></span>
+            <div class="actionsRight">
+              <button id="cancelModal" class="smallButton" type="button">Cancel</button>
+              <button class="button" type="submit">Save</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
