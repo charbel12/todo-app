@@ -26,7 +26,7 @@ pytest tests/ -v
 | Step | Command | Expected |
 |------|---------|----------|
 | Model checks | `python -m tests.verify_a` | **8/8 PASS** |
-| Full API suite | `pytest tests/ -v` | **46 passed** |
+| Full API suite | `pytest tests/ -v` | **53 passed** |
 
 Quiet output:
 
@@ -64,7 +64,7 @@ Core Module 2 behavior — health, CRUD, filters, status transitions:
 pytest tests/test_tasks.py -v
 ```
 
-**22 tests**, including:
+**25 tests**, including:
 - `GET /health` with timestamp
 - Create task defaults
 - Title validation (missing, blank, extra fields)
@@ -87,16 +87,19 @@ pytest tests/test_tasks.py::test_status_transition_matrix -v
 pytest tests/test_due_dates.py -v
 ```
 
-**8 tests**, including:
+**11 tests**, including:
 
 | Test | What it verifies |
 |------|------------------|
 | `test_create_task_with_valid_due_date` | Future date accepted on create |
 | `test_create_task_with_invalid_due_date_returns_422` | Bad format rejected |
 | `test_create_task_with_past_due_date_returns_422` | **Past date rejected on create** |
+| `test_create_task_missing_due_date_returns_422` | Missing due date rejected |
 | `test_patch_due_date_updates_task` | Due date can be updated |
 | `test_patch_past_due_date_allowed_on_update` | Past date allowed on PATCH |
 | `test_overdue_filter_returns_only_overdue_tasks` | `GET /tasks?overdue=true` |
+| `test_overdue_filter_with_no_matches_returns_empty` | No overdue tasks → `[]` |
+| `test_combine_tag_and_overdue_filters` | Tag + overdue intersection |
 | `test_done_task_with_past_due_date_is_not_overdue` | Done tasks are never overdue |
 | `test_break_overdue_filter_when_logic_disabled` | Break test for overdue logic |
 
@@ -120,12 +123,14 @@ pytest tests/test_due_dates.py::test_overdue_filter_returns_only_overdue_tasks -
 pytest tests/test_tags.py -v
 ```
 
-**6 tests**, including:
+**8 tests**, including:
 
 | Test | What it verifies |
 |------|------------------|
 | `test_create_task_with_tags` | Tags saved on create |
+| `test_create_task_deduplicates_tags` | Duplicate tags de-duplicated |
 | `test_create_task_rejects_blank_tag` | Empty tag → `422` |
+| `test_create_task_rejects_missing_tags` | Missing tags → `422` |
 | `test_filter_tasks_by_tag` | `GET /tasks?tag=urgent` |
 | `test_patch_tags_replaces_list` | `PATCH /tasks/{id}/tags` |
 | `test_patch_assignee_preserves_tags` | Unrelated update keeps tags |
@@ -145,15 +150,18 @@ pytest tests/test_tags.py::test_filter_tasks_by_tag -v
 pytest tests/test_assignee.py -v
 ```
 
-**6 tests**, including:
+**9 tests**, including:
 
 | Test | What it verifies |
 |------|------------------|
 | `test_filter_tasks_by_assignee` | `GET /tasks?assignee=Dana` |
 | `test_filter_assignee_is_case_insensitive` | Case-insensitive assignee match |
 | `test_combine_tag_and_assignee_filters` | `?tag=urgent&assignee=Dana` |
-| `test_sort_tasks_by_assignee` | `?sort=assignee`, unassigned last |
+| `test_sort_tasks_by_assignee` | `?sort=assignee` alphabetical order |
+| `test_sort_by_assignee_with_tag_filter` | Sort within tag-filtered results |
 | `test_list_assignees_for_tag` | `GET /tasks/assignees?tag=urgent` |
+| `test_list_all_assignees` | `GET /tasks/assignees` |
+| `test_filter_assignee_with_no_matches_returns_empty` | Unknown assignee → `[]` |
 | `test_invalid_sort_value_returns_422` | Bad `sort` param rejected |
 
 ---
@@ -164,7 +172,7 @@ pytest tests/test_assignee.py -v
 pytest tests/test_due_dates.py tests/test_tags.py tests/test_assignee.py -v
 ```
 
-Expected: **20 passed**
+Expected: **28 passed**
 
 ---
 
@@ -211,9 +219,9 @@ The test temporarily disables transition validation and asserts `ToDo → Done` 
 
 | Suite | File | Tests |
 |-------|------|-------|
-| Model verification | `verify_a.py` | 8 |
-| Baseline API | `test_tasks.py` | 22 |
-| Due dates + overdue | `test_due_dates.py` | 8 |
-| Tags / labels | `test_tags.py` | 6 |
-| Assignee sort/filter | `test_assignee.py` | 6 |
-| **Total** | | **46 pytest + 9 verify** |
+| Model verification | `verify_a.py` | 9 |
+| Baseline API | `test_tasks.py` | 25 |
+| Due dates + overdue | `test_due_dates.py` | 11 |
+| Tags / labels | `test_tags.py` | 8 |
+| Assignee sort/filter | `test_assignee.py` | 9 |
+| **Total** | | **53 pytest + 9 verify** |

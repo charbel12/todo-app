@@ -18,7 +18,7 @@ The app supports drag-and-drop between columns, create/edit modals, status trans
 | Status rules | ToDo → InProgress → Done; Done can reopen to InProgress |
 | Filters | Filter tasks by `status` and `priority` |
 | Health check | `GET /health` returns status and timestamp |
-| Tests | 46+ pytest tests plus 9 model verification checks |
+| Tests | 53+ pytest tests plus 9 model verification checks |
 
 ### Mid-course Feature 1: Due dates + overdue filter
 
@@ -193,11 +193,11 @@ Expected results:
 | Suite | Count | Purpose |
 |-------|-------|---------|
 | `verify_a.py` | 9 | Pydantic model validation (course script) |
-| `test_tasks.py` | 24 | CRUD, transitions, required-field validation |
-| `test_due_dates.py` | 9 | Due date feature tests |
-| `test_tags.py` | 7 | Tag feature tests |
-| `test_assignee.py` | 6 | Assignee filter, sort, tag combo, assignee list |
-| **Total** | **46 pytest** + **9 verify** | All should pass |
+| `test_tasks.py` | 25 | CRUD, transitions, required-field validation |
+| `test_due_dates.py` | 11 | Due date feature tests |
+| `test_tags.py` | 8 | Tag feature tests |
+| `test_assignee.py` | 9 | Assignee filter, sort, tag combo, assignee list |
+| **Total** | **53 pytest** + **9 verify** | All should pass |
 
 ---
 

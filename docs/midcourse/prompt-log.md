@@ -153,6 +153,89 @@ curl http://127.0.0.1:8000/tasks/1/tags -Method PATCH -ContentType "application/
 
 ---
 
+## Feature 3: Sort / filter by assignee (linked to tags)
+
+### Prompt 1 (planning)
+```
+Add assignee filter and sort to GET /tasks. Support ?assignee=Dana and ?sort=assignee
+(case-insensitive filter, alphabetical sort). Combine with ?tag= filter.
+Add GET /tasks/assignees with optional ?tag= for datalist suggestions in the
+filter bar next to the existing tag filter.
+```
+
+**AI returned:** `sorting.py`, storage filter/sort helpers, `/tasks/assignees` route, frontend assignee input + sort checkbox.
+
+**Decision:** Accepted API-side sort so pytest and UI stay aligned. Linked assignee suggestions to active tag filter.
+
+---
+
+### Prompt 2 (tests)
+```
+Add pytest for assignee: filter by assignee, case-insensitive match, combine tag+assignee,
+sort=assignee, list assignees for tag, invalid sort 422. Use valid_task_payload helper.
+```
+
+**AI returned:** `test_assignee.py` with six tests.
+
+**Decision:** Accepted. Extended with empty-filter and sort+tag combination tests to match user stories.
+
+---
+
+### Prompt 3 (weak → strong)
+**Weak prompt**
+```
+sort by assignee
+```
+
+**Strong rewrite**
+```
+Extend GET /tasks with ?assignee= (case-insensitive exact match) and ?sort=assignee
+(unassigned last is not needed — assignee required on create). Add GET /tasks/assignees
+and optional ?tag= scoping. Frontend: assignee filter field with datalist, Sort by
+assignee checkbox, combined with tag/overdue filters. Pytest: filter, combined filters,
+sort order, assignee list, invalid sort 422.
+```
+
+**AI returned:** Client-only sort with no API param.
+
+**Decision:** Rejected. Implemented backend sort and tests first.
+
+---
+
+### Terminal prompts (copy/paste)
+
+```powershell
+# Filter by assignee
+curl "http://127.0.0.1:8000/tasks?assignee=Dana"
+```
+
+```powershell
+# Combine tag + assignee + sort
+curl "http://127.0.0.1:8000/tasks?tag=urgent&assignee=Dana&sort=assignee"
+```
+
+```powershell
+# List assignees for a tag
+curl "http://127.0.0.1:8000/tasks/assignees?tag=urgent"
+```
+
+---
+
+## Required fields (cross-cutting)
+
+### Prompt 1
+```
+Make all create-form fields required on backend and frontend: title, description,
+assignee, due_date, tags (min 1). Reject past due_date on POST but allow on PATCH.
+Add pytest for missing assignee, tags, description, due_date. Update user stories.
+```
+
+**AI returned:** Pydantic validators, frontend required attributes, `valid_task_payload()` test helper.
+
+**Decision:** Accepted. Updated docs and tests to match.
+
+---
+
 ## Baseline / workflow prompts
 
 ```powershell
