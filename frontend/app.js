@@ -9,7 +9,7 @@ const STATUS_COLUMNS = {
 
 const el = (id) => document.getElementById(id);
 
-let activeFilters = { tag: "", assignee: "", overdue: false, sortAssignee: false };
+let activeFilters = { tag: "", overdue: false };
 
 function escapeHtml(value) {
   return String(value)
@@ -66,27 +66,9 @@ async function api(path, options = {}) {
 function buildTasksPath() {
   const params = new URLSearchParams();
   if (activeFilters.tag) params.set("tag", activeFilters.tag);
-  if (activeFilters.assignee) params.set("assignee", activeFilters.assignee);
   if (activeFilters.overdue) params.set("overdue", "true");
-  if (activeFilters.sortAssignee) params.set("sort", "assignee");
   const query = params.toString();
   return query ? `/tasks?${query}` : "/tasks";
-}
-
-async function refreshAssigneeSuggestions(tag) {
-  const datalist = el("assigneeOptions");
-  datalist.innerHTML = "";
-  const path = tag ? `/tasks/assignees?tag=${encodeURIComponent(tag)}` : "/tasks/assignees";
-  try {
-    const names = await api(path);
-    for (const name of names) {
-      const option = document.createElement("option");
-      option.value = name;
-      datalist.appendChild(option);
-    }
-  } catch {
-    // suggestions are optional
-  }
 }
 
 function nextStatus(status) {
@@ -241,19 +223,12 @@ function openEditModal(task) {
 }
 
 function wireFilters() {
-  el("tagFilterInput").addEventListener("change", () => {
-    refreshAssigneeSuggestions(el("tagFilterInput").value.trim());
-  });
-
   el("applyFilters").addEventListener("click", async () => {
     activeFilters = {
       tag: el("tagFilterInput").value.trim(),
-      assignee: el("assigneeFilterInput").value.trim(),
       overdue: el("overdueFilterInput").checked,
-      sortAssignee: el("sortAssigneeInput").checked,
     };
     try {
-      await refreshAssigneeSuggestions(activeFilters.tag);
       await refreshBoard();
     } catch (error) {
       alert(`Filter failed: ${error.message}`);
@@ -262,11 +237,8 @@ function wireFilters() {
 
   el("clearFilters").addEventListener("click", async () => {
     el("tagFilterInput").value = "";
-    el("assigneeFilterInput").value = "";
     el("overdueFilterInput").checked = false;
-    el("sortAssigneeInput").checked = false;
-    el("assigneeOptions").innerHTML = "";
-    activeFilters = { tag: "", assignee: "", overdue: false, sortAssignee: false };
+    activeFilters = { tag: "", overdue: false };
     try {
       await refreshBoard();
     } catch (error) {
@@ -303,8 +275,8 @@ function wireModal() {
       title: el("titleInput").value.trim(),
       description,
       priority: el("priorityInput").value,
-      assignee,
-      due_date: dueDate,
+      assignee: assignee || null,
+      due_date: dueDate || null,
       tags,
     };
 
@@ -312,25 +284,9 @@ function wireModal() {
       error.textContent = "Title is required.";
       return;
     }
-    if (!payload.description) {
-      error.textContent = "Description is required.";
-      return;
-    }
-    if (!payload.assignee) {
-      error.textContent = "Assignee is required.";
-      return;
-    }
-    if (!payload.due_date) {
-      error.textContent = "Due date is required.";
-      return;
-    }
-    if (!payload.tags.length) {
-      error.textContent = "At least one tag is required.";
-      return;
-    }
 
     const taskId = el("taskId").value;
-    if (!taskId && isPastDueDate(payload.due_date)) {
+    if (!taskId && payload.due_date && isPastDueDate(payload.due_date)) {
       error.textContent = "Due date cannot be in the past when creating a task.";
       return;
     }
@@ -389,7 +345,6 @@ async function init() {
   wireModal();
   wireDragAndDrop();
   try {
-    await refreshAssigneeSuggestions("");
     await refreshBoard();
   } catch {
     alert("Could not reach API. Start backend at http://127.0.0.1:8000 and refresh.");

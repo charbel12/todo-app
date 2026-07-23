@@ -236,6 +236,22 @@ Add pytest for missing assignee, tags, description, due_date. Update user storie
 
 ---
 
+## Instructor feedback — scope correction
+
+### Prompt 1
+```
+Address mid-course feedback: keep only two approved features (due dates + overdue,
+tags). Remove assignee sort/filter feature. Make due_date, tags, and assignee
+optional on create (title only required). Keep past-due validation when due_date
+is provided on create. Align mini-adr and all docs with implementation.
+```
+
+**AI returned:** Removed `sorting.py`, `/tasks/assignees`, assignee filter/sort UI and tests; updated models, frontend, and documentation.
+
+**Decision:** Accepted. Past-due-on-create kept as optional validation within the due dates feature.
+
+---
+
 ## Baseline / workflow prompts
 
 ```powershell

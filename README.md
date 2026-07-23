@@ -2,7 +2,7 @@
 
 A Kanban-style task tracker built with **FastAPI**, **Pydantic v2**, and **vanilla HTML/CSS/JS**. Tasks are stored in memory (no database, no authentication).
 
-The app supports drag-and-drop between columns, create/edit modals, status transition rules, and three mid-course features: **due dates with overdue filtering**, **tags / labels**, and **sort/filter by assignee** (linked to tags).
+The app supports drag-and-drop between columns, create/edit modals, status transition rules, and two mid-course features: **due dates with overdue filtering** and **tags / labels**.
 
 ---
 
@@ -18,7 +18,7 @@ The app supports drag-and-drop between columns, create/edit modals, status trans
 | Status rules | ToDo → InProgress → Done; Done can reopen to InProgress |
 | Filters | Filter tasks by `status` and `priority` |
 | Health check | `GET /health` returns status and timestamp |
-| Tests | 53+ pytest tests plus 9 model verification checks |
+| Tests | 42+ pytest tests plus 9 model verification checks |
 
 ### Mid-course Feature 1: Due dates + overdue filter
 
@@ -41,16 +41,6 @@ The app supports drag-and-drop between columns, create/edit modals, status trans
 | Tag endpoint | `PATCH /tasks/{id}/tags` replaces the full tag list without changing other fields |
 | Frontend | Comma-separated tags in modal, tag chips on cards, tag filter bar |
 
-### Mid-course Feature 3: Sort / filter by assignee (linked to tags)
-
-| Item | Behavior |
-|------|----------|
-| Assignee filter | `GET /tasks?assignee=Dana` (case-insensitive exact match) |
-| Combined filters | Works with tag filter: `GET /tasks?tag=urgent&assignee=Dana` |
-| Sort | `GET /tasks?sort=assignee` — alphabetical by assignee, unassigned last, then title |
-| Assignee list | `GET /tasks/assignees` — unique assignees; `?tag=urgent` narrows to assignees on tagged tasks |
-| Frontend | Assignee filter in the filter bar (with tag-linked suggestions), **Sort by assignee** checkbox |
-
 ---
 
 ## Project structure
@@ -64,13 +54,11 @@ backend/
     business_rules.py  # Status transition rules
     due_dates.py       # Overdue logic and create validation
     tags_util.py       # Tag normalization
-    sorting.py         # Assignee sort helper
   tests/
     verify_a.py        # Course model checks (9)
     test_tasks.py      # Baseline API tests
     test_due_dates.py  # Due date feature tests
     test_tags.py       # Tag feature tests
-    test_assignee.py   # Assignee sort/filter tests
   main.py              # Optional entry point
   requirements.txt
 frontend/
@@ -193,11 +181,10 @@ Expected results:
 | Suite | Count | Purpose |
 |-------|-------|---------|
 | `verify_a.py` | 9 | Pydantic model validation (course script) |
-| `test_tasks.py` | 25 | CRUD, transitions, required-field validation |
+| `test_tasks.py` | 23 | CRUD, transitions, title-only create |
 | `test_due_dates.py` | 11 | Due date feature tests |
 | `test_tags.py` | 8 | Tag feature tests |
-| `test_assignee.py` | 9 | Assignee filter, sort, tag combo, assignee list |
-| **Total** | **53 pytest** + **9 verify** | All should pass |
+| **Total** | **42 pytest** + **9 verify** | All should pass |
 
 ---
 
@@ -208,11 +195,11 @@ Expected results:
 | Field | Rule |
 |-------|------|
 | `title` | Required, non-blank, max 200 characters |
-| `description` | Required, non-blank, max 1000 characters |
-| `priority` | Required (`Low`, `Medium`, or `High`; default `Medium`) |
-| `assignee` | Required, non-blank, max 120 characters |
-| `due_date` | Required `YYYY-MM-DD`; must not be in the past |
-| `tags` | Required; at least one tag, max 10, max 30 chars each |
+| `description` | Optional, max 1000 characters (default `""`) |
+| `priority` | Optional (`Low`, `Medium`, or `High`; default `Medium`) |
+| `assignee` | Optional, max 120 characters |
+| `due_date` | Optional `YYYY-MM-DD`; if provided, must not be in the past |
+| `tags` | Optional list; when provided: max 10 tags, max 30 chars each, no blank tags |
 | Extra fields | Rejected (`422`) |
 
 ### Task update (`PATCH /tasks/{id}`)
@@ -223,7 +210,7 @@ Expected results:
 | `description` | If sent, non-blank |
 | `assignee` | If sent, non-blank |
 | `due_date` | If sent, past dates allowed (task can become overdue) |
-| `tags` | If sent, at least one valid tag |
+| `tags` | If sent, valid tag list (empty allowed to clear) |
 | `status` | Must follow transition rules (see below) |
 
 ### Status transitions
@@ -240,7 +227,7 @@ Expected results:
 ### Overdue logic
 
 - A task is **overdue** when: `due_date < today` **and** `status != Done`
-- Creating a task with a past `due_date` returns **422**
+- Creating a task with a past `due_date` returns **422** (when a date is provided)
 - A task created with a future due date can become overdue later (time passes) or via `PATCH`
 
 ---
@@ -250,8 +237,7 @@ Expected results:
 | Method | Path | Success | Notes |
 |--------|------|---------|-------|
 | GET | `/health` | 200 | `{"status":"ok","timestamp":"..."}` |
-| GET | `/tasks` | 200 | Query: `status`, `priority`, `overdue`, `tag`, `assignee`, `sort` |
-| GET | `/tasks/assignees` | 200 | Unique assignees; optional `?tag=` |
+| GET | `/tasks` | 200 | Query: `status`, `priority`, `overdue`, `tag` |
 | POST | `/tasks` | 201 | Create task |
 | GET | `/tasks/{id}` | 200 / 404 | |
 | PATCH | `/tasks/{id}` | 200 / 404 / 422 | Partial update |

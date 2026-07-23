@@ -73,9 +73,9 @@ expect_fail(
     "invalid status rejected",
     lambda: TaskCreate(**_valid_kwargs(status="Whatever")),  # type: ignore[arg-type]
 )
-# 9. Missing assignee rejected
-expect_fail(
-    "missing assignee rejected",
-    lambda: TaskCreate(title="Hello", description="d", due_date="2026-12-31", tags=["a"]),  # type: ignore[call-arg]
+# 9. Title-only payload accepted (optional assignee, due_date, tags)
+expect_ok(
+    "title-only payload accepted",
+    lambda: TaskCreate(title="Hello"),
 )
 print("--- Part A verifications complete ---")

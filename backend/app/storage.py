@@ -2,7 +2,6 @@ from datetime import datetime, timezone
 
 from app.due_dates import compute_is_overdue
 from app.models import TaskCreate, TaskPriority, TaskResponse, TaskStatus, TaskUpdate
-from app.sorting import TaskSort, sort_tasks
 
 _tasks: dict[int, TaskResponse] = {}
 _next_id = 1
@@ -37,8 +36,6 @@ def get_all_tasks(
     priority: TaskPriority | None = None,
     overdue: bool | None = None,
     tag: str | None = None,
-    assignee: str | None = None,
-    sort_by: TaskSort | None = None,
 ) -> list[TaskResponse]:
     tasks = list(_tasks.values())
     if status is not None:
@@ -55,21 +52,7 @@ def get_all_tasks(
                 for task in tasks
                 if any(existing.casefold() == needle for existing in task.tags)
             ]
-    if assignee is not None:
-        needle = assignee.strip().casefold()
-        if needle:
-            tasks = [
-                task
-                for task in tasks
-                if task.assignee is not None and task.assignee.casefold() == needle
-            ]
-    return sort_tasks(tasks, sort_by)
-
-
-def list_assignees(tag: str | None = None) -> list[str]:
-    tasks = get_all_tasks(tag=tag)
-    names = {task.assignee for task in tasks if task.assignee}
-    return sorted(names, key=str.casefold)
+    return tasks
 
 
 def get_task_by_id(task_id: int) -> TaskResponse | None:

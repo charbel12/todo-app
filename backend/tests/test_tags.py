@@ -19,11 +19,12 @@ def test_create_task_rejects_blank_tag(client):
     assert response.status_code == 422
 
 
-def test_create_task_rejects_missing_tags(client):
+def test_create_task_without_tags_returns_201(client):
     payload = valid_task_payload()
     del payload["tags"]
     response = client.post("/tasks", json=payload)
-    assert response.status_code == 422
+    assert response.status_code == 201
+    assert response.json()["tags"] == []
 
 
 def test_create_task_deduplicates_tags(client):

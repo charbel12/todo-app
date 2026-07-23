@@ -31,11 +31,13 @@ def test_create_task_with_past_due_date_returns_422(client):
     assert response.status_code == 422
 
 
-def test_create_task_missing_due_date_returns_422(client):
+def test_create_task_without_due_date_returns_201(client):
     payload = valid_task_payload()
     del payload["due_date"]
     response = client.post("/tasks", json=payload)
-    assert response.status_code == 422
+    assert response.status_code == 201
+    assert response.json()["due_date"] is None
+    assert response.json()["is_overdue"] is False
 
 
 def test_patch_due_date_updates_task(client, created_task):

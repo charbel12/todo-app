@@ -12,9 +12,8 @@
 | Method | Path | Success | Notes |
 |--------|------|---------|-------|
 | GET | `/health` | 200 | `status` + `timestamp` |
-| GET | `/tasks` | 200 | optional `status`, `priority`, `overdue`, `tag`, `assignee`, `sort` filters |
-| GET | `/tasks/assignees` | 200 | unique assignee names; optional `tag` narrows list |
-| POST | `/tasks` | 201 | defaults: ToDo, Medium; all form fields required |
+| GET | `/tasks` | 200 | optional `status`, `priority`, `overdue`, `tag` filters |
+| POST | `/tasks` | 201 | defaults: ToDo, Medium; only `title` required |
 | GET | `/tasks/{id}` | 200 / 404 | |
 | PATCH | `/tasks/{id}` | 200 / 404 / 422 | validates transitions only when `status` present |
 | PATCH | `/tasks/{id}/tags` | 200 / 404 / 422 | replaces tag list |
@@ -32,12 +31,6 @@
 - Tags are trimmed, de-duplicated (case-insensitive), non-empty, max 10 tags, max 30 chars each
 - `GET /tasks?tag=urgent` filters by tag (case-insensitive)
 - `PATCH /tasks/{id}/tags` replaces tags; unrelated PATCH fields do not clear tags
-
-## Assignee sort / filter (linked to tags)
-- `GET /tasks?assignee=Dana` filters by assignee (case-insensitive exact match)
-- `GET /tasks?tag=urgent&assignee=Dana` combines tag + assignee filters
-- `GET /tasks?sort=assignee` sorts by assignee (unassigned last), then title
-- `GET /tasks/assignees` returns unique assignee names; `?tag=urgent` limits to assignees on tagged tasks
 
 ## Status transitions (backend enforced)
 

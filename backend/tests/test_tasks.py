@@ -33,6 +33,18 @@ def test_create_task_returns_201_with_required_fields(client):
     assert "updated_at" in body
 
 
+def test_create_task_title_only_returns_201(client):
+    response = client.post("/tasks", json={"title": "Minimal"})
+    assert response.status_code == 201
+    body = response.json()
+    assert body["title"] == "Minimal"
+    assert body["description"] == ""
+    assert body["assignee"] is None
+    assert body["due_date"] is None
+    assert body["tags"] == []
+    assert body["is_overdue"] is False
+
+
 def test_create_task_missing_required_fields_returns_422(client):
     response = client.post("/tasks", json={})
     assert response.status_code == 422
@@ -40,25 +52,6 @@ def test_create_task_missing_required_fields_returns_422(client):
 
 def test_create_task_blank_title_returns_422(client):
     response = client.post("/tasks", json=valid_task_payload(title=" "))
-    assert response.status_code == 422
-
-
-def test_create_task_missing_assignee_returns_422(client):
-    payload = valid_task_payload()
-    del payload["assignee"]
-    response = client.post("/tasks", json=payload)
-    assert response.status_code == 422
-
-
-def test_create_task_missing_tags_returns_422(client):
-    response = client.post("/tasks", json=valid_task_payload(tags=[]))
-    assert response.status_code == 422
-
-
-def test_create_task_missing_description_returns_422(client):
-    payload = valid_task_payload()
-    del payload["description"]
-    response = client.post("/tasks", json=payload)
     assert response.status_code == 422
 
 

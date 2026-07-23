@@ -18,24 +18,9 @@
           <span class="label">Tag</span>
           <input id="tagFilterInput" class="input" type="text" placeholder="e.g. urgent" />
         </label>
-        <label class="filterField">
-          <span class="label">Assignee</span>
-          <input
-            id="assigneeFilterInput"
-            class="input"
-            type="text"
-            list="assigneeOptions"
-            placeholder="e.g. Dana"
-          />
-          <datalist id="assigneeOptions"></datalist>
-        </label>
         <label class="filterCheck">
           <input id="overdueFilterInput" type="checkbox" />
           <span>Overdue only</span>
-        </label>
-        <label class="filterCheck">
-          <input id="sortAssigneeInput" type="checkbox" />
-          <span>Sort by assignee</span>
         </label>
         <button id="applyFilters" class="smallButton" type="button">Apply filters</button>
         <button id="clearFilters" class="smallButton" type="button">Clear</button>
@@ -84,8 +69,8 @@
           </label>
 
           <label class="field">
-            <span class="label">Description *</span>
-            <textarea id="descriptionInput" class="textarea" rows="3" maxlength="1000" required></textarea>
+            <span class="label">Description</span>
+            <textarea id="descriptionInput" class="textarea" rows="3" maxlength="1000"></textarea>
           </label>
 
           <label class="field">
@@ -98,18 +83,18 @@
           </label>
 
           <label class="field">
-            <span class="label">Assignee *</span>
-            <input id="assigneeInput" class="input" type="text" maxlength="120" required placeholder="e.g. Dana" />
+            <span class="label">Assignee</span>
+            <input id="assigneeInput" class="input" type="text" maxlength="120" placeholder="e.g. Dana" />
           </label>
 
           <label class="field">
-            <span class="label">Due date *</span>
-            <input id="dueDateInput" class="input" type="date" required />
+            <span class="label">Due date</span>
+            <input id="dueDateInput" class="input" type="date" />
           </label>
 
           <label class="field">
-            <span class="label">Tags *</span>
-            <input id="tagsInput" class="input" type="text" maxlength="200" required placeholder="comma-separated, e.g. urgent, backend" />
+            <span class="label">Tags</span>
+            <input id="tagsInput" class="input" type="text" maxlength="200" placeholder="comma-separated, e.g. urgent, backend" />
           </label>
 
           <div class="actions actionsModal">

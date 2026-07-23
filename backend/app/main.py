@@ -26,11 +26,9 @@ from app.storage import (
     delete_task,
     get_all_tasks,
     get_task_by_id,
-    list_assignees,
     update_task,
     update_task_tags,
 )
-from app.sorting import TaskSort
 
 load_dotenv()
 
@@ -59,21 +57,13 @@ def create_app() -> FastAPI:
         priority: TaskPriority | None = Query(default=None),
         overdue: bool | None = Query(default=None),
         tag: str | None = Query(default=None),
-        assignee: str | None = Query(default=None),
-        sort: TaskSort | None = Query(default=None),
     ) -> list[TaskResponse]:
         return get_all_tasks(
             status=status_filter,
             priority=priority,
             overdue=overdue,
             tag=tag,
-            assignee=assignee,
-            sort_by=sort,
         )
-
-    @app.get("/tasks/assignees", response_model=list[str])
-    def read_assignees(tag: str | None = Query(default=None)) -> list[str]:
-        return list_assignees(tag=tag)
 
     @app.get("/tasks/{task_id}", response_model=TaskResponse)
     def read_task(task_id: int) -> TaskResponse:

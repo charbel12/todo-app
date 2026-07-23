@@ -25,10 +25,3 @@ def normalize_tags(raw: list[str] | None) -> list[str]:
         raise ValueError(f"too many tags (max {MAX_TAGS})")
 
     return normalized
-
-
-def require_tags(raw: list[str] | None) -> list[str]:
-    tags = normalize_tags(raw)
-    if not tags:
-        raise ValueError("at least one tag is required")
-    return tags
