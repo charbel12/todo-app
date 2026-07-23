@@ -26,6 +26,15 @@ def test_create_task_rejects_missing_tags(client):
     assert response.status_code == 422
 
 
+def test_create_task_deduplicates_tags(client):
+    response = client.post(
+        "/tasks",
+        json=valid_task_payload(title="Dedup", tags=["Urgent", "urgent", "backend"]),
+    )
+    assert response.status_code == 201
+    assert response.json()["tags"] == ["Urgent", "backend"]
+
+
 def test_filter_tasks_by_tag(client):
     client.post("/tasks", json=valid_task_payload(title="One", tags=["urgent"]))
     client.post("/tasks", json=valid_task_payload(title="Two", tags=["docs"]))

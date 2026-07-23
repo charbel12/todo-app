@@ -63,6 +63,34 @@ def test_list_assignees_for_tag(client):
     assert response.json() == ["Alex", "Dana"]
 
 
+def test_list_all_assignees(client):
+    client.post("/tasks", json=valid_task_payload(title="One", assignee="Dana"))
+    client.post("/tasks", json=valid_task_payload(title="Two", assignee="Alex"))
+
+    response = client.get("/tasks/assignees")
+    assert response.status_code == 200
+    assert response.json() == ["Alex", "Dana"]
+
+
+def test_sort_by_assignee_with_tag_filter(client):
+    client.post("/tasks", json=valid_task_payload(title="Zed", assignee="Zoe", tags=["urgent"]))
+    client.post("/tasks", json=valid_task_payload(title="Amy", assignee="Alex", tags=["urgent"]))
+    client.post("/tasks", json=valid_task_payload(title="Bob", assignee="Dana", tags=["docs"]))
+
+    response = client.get("/tasks", params={"tag": "urgent", "sort": "assignee"})
+    assert response.status_code == 200
+    titles = [task["title"] for task in response.json()]
+    assert titles == ["Amy", "Zed"]
+
+
+def test_filter_assignee_with_no_matches_returns_empty(client):
+    client.post("/tasks", json=valid_task_payload(title="A", assignee="Dana"))
+
+    response = client.get("/tasks", params={"assignee": "Nobody"})
+    assert response.status_code == 200
+    assert response.json() == []
+
+
 def test_invalid_sort_value_returns_422(client):
     response = client.get("/tasks", params={"sort": "priority"})
     assert response.status_code == 422

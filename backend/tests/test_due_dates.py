@@ -88,6 +88,38 @@ def test_done_task_with_past_due_date_is_not_overdue(client):
     assert response.json() == []
 
 
+def test_overdue_filter_with_no_matches_returns_empty(client):
+    future = (date.today() + timedelta(days=5)).isoformat()
+    client.post("/tasks", json=valid_task_payload(title="On time", due_date=future))
+
+    response = client.get("/tasks", params={"overdue": "true"})
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+def test_combine_tag_and_overdue_filters(client):
+    past = (date.today() - timedelta(days=2)).isoformat()
+    future = (date.today() + timedelta(days=5)).isoformat()
+
+    overdue_urgent = client.post(
+        "/tasks",
+        json=valid_task_payload(title="Late urgent", due_date=future, tags=["urgent"]),
+    )
+    client.patch(f"/tasks/{overdue_urgent.json()['id']}", json={"due_date": past})
+
+    overdue_docs = client.post(
+        "/tasks",
+        json=valid_task_payload(title="Late docs", due_date=future, tags=["docs"]),
+    )
+    client.patch(f"/tasks/{overdue_docs.json()['id']}", json={"due_date": past})
+
+    response = client.get("/tasks", params={"overdue": "true", "tag": "urgent"})
+    assert response.status_code == 200
+    tasks = response.json()
+    assert len(tasks) == 1
+    assert tasks[0]["title"] == "Late urgent"
+
+
 def test_break_overdue_filter_when_logic_disabled(client, monkeypatch):
     import app.storage as storage_module
 

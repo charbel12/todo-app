@@ -55,6 +55,13 @@ def test_create_task_missing_tags_returns_422(client):
     assert response.status_code == 422
 
 
+def test_create_task_missing_description_returns_422(client):
+    payload = valid_task_payload()
+    del payload["description"]
+    response = client.post("/tasks", json=payload)
+    assert response.status_code == 422
+
+
 def test_create_task_extra_field_returns_422(client):
     response = client.post("/tasks", json=valid_task_payload(made_up="x"))
     assert response.status_code == 422
