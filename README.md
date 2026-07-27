@@ -188,6 +188,27 @@ Expected results:
 
 ---
 
+## Run with Docker
+
+From the **repository root** (Docker must be installed):
+
+```bash
+docker build -t task-tracker .
+docker run --rm -p 8000:8000 task-tracker
+```
+
+In another terminal:
+
+```bash
+curl http://localhost:8000/health
+```
+
+Expected: HTTP `200` with `{"status":"ok","timestamp":"..."}`.
+
+The image runs as non-root user `appuser` and does not copy `.env` or secrets (see `.dockerignore`).
+
+---
+
 ## Validation rules
 
 ### Task create (`POST /tasks`)
@@ -284,11 +305,78 @@ curl "http://127.0.0.1:8000/tasks?tag=urgent"
 | [Prompt log](docs/midcourse/prompt-log.md) | AI workflow evidence |
 | [Verification](docs/midcourse/verification.md) | Test and manual check results |
 | [Reflection](docs/midcourse/reflection.md) | Mid-course reflection |
+| [Release evidence](docs/release-evidence.md) | Final project baseline, CI, and Docker checks |
+| [Final AI review](docs/final-ai-review.md) | AI review grades and ownership evidence |
+| [AI playbook](docs/ai-playbook.md) | Personal rules for working with AI |
+
+Also see [AGENTS.md](AGENTS.md) for repo-specific guardrails for AI assistants.
+
+---
+
+## Final Project
+
+**Branch reviewed:** `final-project`
+
+### What this submission demonstrates
+
+- Existing Task Tracker app still runs inside the intended course scope.
+- CI runs the pytest suite on push and pull request.
+- Docker image builds and runs with `/health` returning 200.
+- AI review, security, and ownership evidence is in `docs/`.
+
+### How to run locally
+
+```bash
+# Backend
+cd backend
+python -m venv .venv
+source .venv/bin/activate          # Windows: .\.venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+
+# Frontend (second terminal, from repo root)
+python -m http.server 5174
+# Open http://localhost:5174/frontend/
+```
+
+### How to run tests
+
+```bash
+cd backend
+source .venv/bin/activate
+pytest tests/ -v
+python -m tests.verify_a
+```
+
+### How to run with Docker
+
+```bash
+# From repository root
+docker build -t task-tracker .
+docker run --rm -p 8000:8000 task-tracker
+
+# In another terminal
+curl http://localhost:8000/health
+```
+
+### Evidence files
+
+- [docs/release-evidence.md](docs/release-evidence.md)
+- [docs/final-ai-review.md](docs/final-ai-review.md)
+- [docs/ai-playbook.md](docs/ai-playbook.md)
+
+### AI assistance summary
+
+AI helped draft or review: CI workflow, Dockerfile, `AGENTS.md`, release evidence docs, and security review notes.
+
+I verified the work by: running `pytest tests/ -v` (42 passed), `python -m tests.verify_a` (9/9 passed), `curl /health` (HTTP 200), and reviewing CI/Docker for shortcuts.
+
+One AI suggestion I rejected or corrected: adding `--reload` to the Docker `CMD` — containers should run a stable process, not a dev reload server.
 
 ---
 
 ## Submission
 
 - Repository: [github.com/charbel12/todo-app](https://github.com/charbel12/todo-app.git)
-- Branch: `mid-course-project`
+- Branch: `final-project`
 - Do not commit secrets, `.env` files with credentials, or virtual environment folders
